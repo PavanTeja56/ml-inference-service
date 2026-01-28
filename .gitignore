@@ -1,0 +1,50 @@
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pkl
+
+# Virtual envs
+.venv/
+.venv_gen/
+venv/
+
+# IDE / editors
+.vscode/
+.idea/
+*.code-workspace
+
+# Python packaging / build
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Logs
+*.log
+logs/
+output.txt
+
+# MLflow artifacts
+mlruns/
+
+# Kafka / Zookeeper data (if mounted)
+kafka-data/
+zookeeper-data/
+
+# Docker
+*.pid
+.env
+.env.local
+.env.*.local
+
+# Test outputs
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/

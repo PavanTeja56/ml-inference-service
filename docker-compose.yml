@@ -1,0 +1,60 @@
+version: "3.8"
+
+services:
+  zookeeper_v2:
+    image: confluentinc/cp-zookeeper:7.6.1
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2182
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "22182:2182"
+
+  kafka_v2:
+    image: confluentinc/cp-kafka:7.6.1
+    depends_on:
+      - zookeeper_v2
+    environment:
+      KAFKA_BROKER_ID: 2
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper_v2:2182
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka_v2:9094
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9094
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    ports:
+      - "29094:9094"
+
+
+
+  mlflow_server_v2:
+    image: ghcr.io/mlflow/mlflow:latest
+    ports:
+      - "5500:5000"
+    volumes:
+      - ./mlruns:/mlruns
+    command: >
+      mlflow server
+      --backend-store-uri file:/mlruns
+      --host 0.0.0.0
+      --port 5000
+
+
+
+
+
+
+
+  rt_inference_service_v2:
+    build: ./rt_inference_service_v2
+    depends_on:
+      - kafka_v2
+      - mlflow_server_v2
+    environment:
+      RT_KAFKA_BOOTSTRAP_SERVERS: kafka_v2:9094
+      RT_KAFKA_INPUT_TOPIC: rt-input-data-v2
+      RT_KAFKA_OUTPUT_TOPIC: rt-output-predictions-v2
+      RT_KAFKA_CONSUMER_GROUP: rt-infer-group-v2
+      RT_MLFLOW_TRACKING_URI: http://mlflow_server_v2:5000
+      RT_MLFLOW_MODEL_NAME: rt_churn_prediction_model_v2
+      RT_MLFLOW_MODEL_VERSION_OR_STAGE: "1"
+    ports:
+      - "8080:8080"
